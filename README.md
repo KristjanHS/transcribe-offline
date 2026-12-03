@@ -2,6 +2,12 @@
 
 Offline Estonian and English speech-to-text, small enough to audit.
 
+Install on Windows with one command:
+
+```powershell
+winget install KristjanHS.TranscribeOffline
+```
+
 Windows gets a small GUI. Linux (x86-64) gets a command-line tool, installed from a `git clone` with uv.
 [Quick start](#quick-start) has the steps for both.
 
@@ -11,7 +17,17 @@ Windows gets a small GUI. Linux (x86-64) gets a command-line tool, installed fro
 
 ## Quick start
 
-Windows 10 1803+ or 11, no admin rights:
+Windows 10 1803+ or 11, no admin rights. The quickest way is
+[winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```powershell
+winget install KristjanHS.TranscribeOffline
+transcribe-offline-setup  # in a new terminal if winget says it changed PATH
+```
+
+Setup prints its folder; start `Transcribe.bat` there.
+
+Or by hand:
 
 1. Download `transcribe-offline-vX.Y.Z.zip` from the [latest release](https://github.com/KristjanHS/transcribe-offline/releases/latest)
    and extract it to a folder OneDrive doesn't sync.
@@ -23,15 +39,6 @@ With [Scoop](https://scoop.sh), which skips the SmartScreen prompt:
 ```powershell
 scoop install https://raw.githubusercontent.com/KristjanHS/transcribe-offline/main/scoop/transcribe-offline.json
 ```
-
-With [winget](https://learn.microsoft.com/windows/package-manager/winget/):
-
-```powershell
-winget install KristjanHS.TranscribeOffline
-transcribe-offline-setup  # in a new terminal if winget says it changed PATH
-```
-
-Setup prints its folder; start `Transcribe.bat` there.
 
 Linux CLI (x86-64), with `git` and [uv](https://docs.astral.sh/uv/):
 
