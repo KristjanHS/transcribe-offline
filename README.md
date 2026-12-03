@@ -2,6 +2,9 @@
 
 Offline Estonian and English speech-to-text, small enough to audit.
 
+Windows gets a small GUI. Linux (x86-64) gets a command-line tool, installed from a `git clone` with uv.
+[Quick start](#quick-start) has the steps for both.
+
 [![CI](https://github.com/KristjanHS/transcribe-offline/actions/workflows/ci.yml/badge.svg)](https://github.com/KristjanHS/transcribe-offline/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/KristjanHS/transcribe-offline?sort=semver&label=latest%20release)](https://github.com/KristjanHS/transcribe-offline/releases/latest)
 [![License](https://img.shields.io/github/license/KristjanHS/transcribe-offline)](LICENSE)
@@ -20,6 +23,15 @@ With [Scoop](https://scoop.sh), which skips the SmartScreen prompt:
 ```powershell
 scoop install https://raw.githubusercontent.com/KristjanHS/transcribe-offline/main/scoop/transcribe-offline.json
 ```
+
+With [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```powershell
+winget install KristjanHS.TranscribeOffline
+transcribe-offline-setup  # in a new terminal if winget says it changed PATH
+```
+
+Setup prints its folder; start `Transcribe.bat` there.
 
 Linux CLI (x86-64), with `git` and [uv](https://docs.astral.sh/uv/):
 
