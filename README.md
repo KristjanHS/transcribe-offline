@@ -80,15 +80,23 @@ it beat, are in [docs/architecture.md](docs/architecture.md).
 
 ## How it was built
 
-Claude Code wrote most of the code from written plans, and I reviewed what it produced. Good thing, too.
+**What agents wrote.** Claude Code wrote most of the code from written plans (`docs/plans/archive/`).
 Once the agent claimed that hiding Tcl's `exec` and `socket` commands had been "verified by unit
-test", but `interp invokehidden` got around the hiding in one line. We dropped it and banned `.call` and
-`.eval` in runtime modules. Windows was the hardest part to debug: App Control blocked PyAV 18's
+test", but `interp invokehidden` got around the hiding in one line.
+
+**What a human verified.** I settled each plan's open questions and reviewed what the agent produced.
+Good thing, too: we dropped the Tcl hiding and banned `.call` and `.eval` in runtime modules. I ran the
+Windows checks myself, and Windows was the hardest part to debug: App Control blocked PyAV 18's
 `_core.pyd`, so the native wheels are pinned to versions that already ran on that PC. Bitdefender then
 quarantined the installer, partly for starting `curl.exe` and `tar.exe`, so it now downloads and unzips
-in managed C# code. These cases and three more, each with its diff, are in
-[docs/how-it-was-built.md](docs/how-it-was-built.md). The workflow and agent setup are in
-[claudeconf](https://github.com/KristjanHS/claudeconf).
+in managed C# code.
+
+**How it is checked.** `uv --directory app run pytest` re-runs the tests with sockets disabled.
+[Tests](#tests) lists the CI gates (ruff with its `TID251` import ban, pyright, bandit, pytest,
+pip-audit) and the release check that installs as a standard Windows user.
+
+These cases and three more, each with its diff, are in [docs/how-it-was-built.md](docs/how-it-was-built.md).
+The workflow and agent setup are in [claudeconf](https://github.com/KristjanHS/claudeconf).
 
 For engineering managers: this repo is one worked example of the
 [delivery process](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) described in
