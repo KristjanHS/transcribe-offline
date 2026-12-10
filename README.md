@@ -92,8 +92,9 @@ quarantined the installer, partly for starting `curl.exe` and `tar.exe`, so it n
 in managed C# code.
 
 **How it is checked.** `uv --directory app run pytest` re-runs the tests with sockets disabled.
-[Tests](#tests) lists the CI gates (ruff with its `TID251` import ban, pyright, bandit, pytest,
-pip-audit) and the release check that installs as a standard Windows user.
+[Tests](#tests) lists the CI gates (ruff, pyright, bandit, pytest, pip-audit) and the release check
+that installs as a standard Windows user. Ruff's `TID251` import ban is described under
+[How it works](#how-it-works) and in [SECURITY.md](SECURITY.md#scope-of-the-import-ban).
 
 These cases and three more, each with its diff, are in [docs/how-it-was-built.md](docs/how-it-was-built.md).
 The workflow and agent setup are in [claudeconf](https://github.com/KristjanHS/claudeconf).
