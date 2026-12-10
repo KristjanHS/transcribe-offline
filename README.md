@@ -83,12 +83,16 @@ it beat, are in [docs/architecture.md](docs/architecture.md).
 Claude Code wrote most of the code from written plans, and I reviewed what it produced. Good thing, too.
 Once the agent claimed that hiding Tcl's `exec` and `socket` commands had been "verified by unit
 test", but `interp invokehidden` got around the hiding in one line. We dropped it and banned `.call` and
-`.eval` in runtime modules. Windows took the longest to debug: App Control blocked PyAV 18's
+`.eval` in runtime modules. Windows was the hardest part to debug: App Control blocked PyAV 18's
 `_core.pyd`, so the native wheels are pinned to versions that already ran on that PC. Bitdefender then
 quarantined the installer, partly for starting `curl.exe` and `tar.exe`, so it now downloads and unzips
 in managed C# code. These cases and three more, each with its diff, are in
 [docs/how-it-was-built.md](docs/how-it-was-built.md). The workflow and agent setup are in
 [claudeconf](https://github.com/KristjanHS/claudeconf).
+
+For engineering managers: this repo is one worked example of the
+[delivery process](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) described in
+claudeconf; its [measurements](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/README.md) are there too.
 
 Rewritten from the GUI path of [stt-faster](https://github.com/KristjanHS/stt-faster).
 
@@ -106,11 +110,18 @@ CI runs on every push and pull request, and weekly so new advisories surface: ru
 zizmor, pytest, pip-audit on the locked dependencies, and a compile of `installer/Setup.cs`. A release
 also installs as a standard Windows user and fails if setup or the smoke test writes outside the folder.
 
-## Limits
+## Limitations
 
 - Two languages, Estonian and English (the `MODELS` keys in `app/transcribe_offline/models.py`).
+- Windows 10 1803+ or 11, and x86-64 Linux. There is no macOS or ARM install path, and Linux gets the
+  CLI only.
+- GPU use is NVIDIA only, with the requirements under [What it does](#what-it-does). A PC with any other GPU uses the CPU.
+- Accuracy is not measured in this repo. The real-model smoke test only checks for one known word per
+  language.
 - Setup downloads about 3.5 GB once, plus 1.3 GB of CUDA libraries on an NVIDIA GPU. The models take 3.0 GB.
 - Each file is decoded into memory whole: at least 230 MB of RAM per hour of audio, with no length cap.
+- Audio must be in a whitelisted container and codec (`FORMATS` and `CODECS` in
+  `app/transcribe_offline/engine.py`); anything else is refused.
 - `Transcribe-Setup.exe` is unsigned, so SmartScreen warns and some antivirus tools quarantine it.
 - Proxies that require NTLM authentication may block the setup download.
 

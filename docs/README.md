@@ -37,6 +37,7 @@ The release zip holds `app/`, `Transcribe-Setup.exe` (compiled from `installer/S
 - [`docs/install.md`](install.md): full install, upgrade and uninstall steps for Windows and Linux.
 - [`docs/architecture.md`](architecture.md): flowchart and design decisions.
 - [`docs/how-it-was-built.md`](how-it-was-built.md): five trails from plan to merged diff, with what review changed.
+- [`CONTRIBUTING.md`](../CONTRIBUTING.md): setup, checks and when to open an issue first.
 - [`CLAUDE.md`](../CLAUDE.md): the invariants a change must keep, written for coding agents.
 
 ## Plans (`docs/plans/archive/`)
