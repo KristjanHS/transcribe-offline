@@ -40,15 +40,15 @@ The release zip holds `app/`, `Transcribe-Setup.exe` (compiled from `installer/S
 - [`CONTRIBUTING.md`](../CONTRIBUTING.md): setup, checks and when to open an issue first.
 - [`CLAUDE.md`](../CLAUDE.md): the invariants a change must keep, written for coding agents.
 
-## Plans (`docs/plans/archive/`)
+## Plans ([`docs/plans/archive/`](plans/archive/))
 
-- [Minimal app design](plans/archive/2026-09-27-transcribe-offline-minimal-app-design.md): scope, first decisions and parity with stt-faster.
-- [Security critique](plans/archive/2026-09-27-security-critique-todo.md): an eight-angle security review and its fixes.
-- [Reviewer-trust simplification](plans/archive/2026-09-27-reviewer-trust-simplification.md): cuts to what a reviewer must read or trust.
-- [Exe installer](plans/archive/2026-09-28-exe-installer.md): pinned native wheels, `Transcribe-Setup.exe` and `pins.txt`.
+- Minimal app design: scope, first decisions and parity with stt-faster.
+- Security critique: an eight-angle security review and its fixes.
+- Reviewer-trust simplification: cuts to what a reviewer must read or trust.
+- Exe installer: pinned native wheels, `Transcribe-Setup.exe` and `pins.txt`.
 - [App Control](plans/archive/smart-app-control.md): App Control blocking setup and transcription on a managed Windows 11 PC.
-- [Trust without a certificate](plans/archive/2026-10-01-trust-without-certificate.md): fixed exe hash, Scoop and winget.
-- [GPU support](plans/archive/2026-10-07-gpu-support.md): NVIDIA detection at install, CPU fallback at run time.
+- Trust without a certificate: fixed exe hash, Scoop and winget.
+- GPU support: NVIDIA detection at install, CPU fallback at run time.
 
 ## Working from source
 

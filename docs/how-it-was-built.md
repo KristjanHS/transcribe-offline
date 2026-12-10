@@ -6,7 +6,7 @@ workflow are in [claudeconf](https://github.com/KristjanHS/claudeconf).
 
 ## 1. A unit test that proved less than it claimed
 
-Plan: [Security critique](plans/archive/2026-09-27-security-critique-todo.md), item S4.1. Tkinter's Tcl
+Plan: the security-critique plan, item S4.1. Tkinter's Tcl
 interpreter has its own `exec` and `socket` commands, so `root.tk.call("exec", ...)` gets past the
 Python import ban. The proposed fix was to hide both commands right after `tk.Tk()`.
 
@@ -83,8 +83,7 @@ and MPEG-4 video; without the decoder whitelist, opening it starts both decoders
 ## 3. Windows App Control and an antivirus
 
 Plans: [App Control](plans/archive/smart-app-control.md), then
-[Exe installer](plans/archive/2026-09-28-exe-installer.md) and
-[Trust without a certificate](plans/archive/2026-10-01-trust-without-certificate.md).
+the exe-installer and trust-without-a-certificate plans.
 
 Release v0.1.1 locked the newest native wheels, PyAV 18.1.0 among them. On a managed Windows 11 PC the
 app failed at start with `DLL load failed while importing _core: An Application Control policy has
@@ -125,7 +124,7 @@ lists App Control's view of the NVIDIA GPU DLLs as not verified.
 
 ## 4. Agent-built machinery I deleted
 
-Plan: [Reviewer-trust simplification](plans/archive/2026-09-27-reviewer-trust-simplification.md). Its
+Plan: the reviewer-trust simplification plan. Its
 goal was to shrink what a security reviewer has to read or take on trust.
 
 Earlier stages had left these in place:
