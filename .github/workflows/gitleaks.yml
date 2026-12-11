@@ -1,0 +1,22 @@
+name: gitleaks
+# Secret scan of the pushed / PR commits. .gitleaks.toml allows only the SHA-256 model pins.
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: read  # the action lists a PR's commits
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # full history, so every pushed commit can be scanned
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_VERSION: 8.30.1  # the action's default (8.24.3) predates allowlist targetRules
+          GITLEAKS_ENABLE_COMMENTS: "false"  # would need pull-requests: write

@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: uv
+    directory: /app
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Held at versions Windows App Control already trusts; bump only to versions proven
+      # on an enforcing PC (constraint-dependencies in app/pyproject.toml, CONTRIBUTING.md).
+      - dependency-name: av
+      - dependency-name: ctranslate2
+      - dependency-name: numpy
+      - dependency-name: tokenizers
+      # Matched by hand to the DLLs ctranslate2 imports (gpu group in app/pyproject.toml).
+      - dependency-name: nvidia-cublas-cu12
+      - dependency-name: nvidia-cudnn-cu12

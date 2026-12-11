@@ -12,6 +12,7 @@ Windows gets a small GUI. Linux (x86-64) gets a command-line tool, installed fro
 [Quick start](#quick-start) has the steps for both.
 
 [![CI](https://github.com/KristjanHS/transcribe-offline/actions/workflows/ci.yml/badge.svg)](https://github.com/KristjanHS/transcribe-offline/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KristjanHS/transcribe-offline/badge)](https://scorecard.dev/viewer/?uri=github.com/KristjanHS/transcribe-offline)
 [![Latest release](https://img.shields.io/github/v/release/KristjanHS/transcribe-offline?sort=semver&label=latest%20release)](https://github.com/KristjanHS/transcribe-offline/releases/latest)
 [![License](https://img.shields.io/github/license/KristjanHS/transcribe-offline)](LICENSE)
 
