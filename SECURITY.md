@@ -131,7 +131,9 @@ tokenizers, cuBLAS and cuDNN (versions in `app/uv.lock`).
    - `model.bin`: compare with the LFS SHA-256 Hugging Face shows for the pinned commit.
    - The small files: `sha256sum` them after downloading from `resolve/<pinned commit>/…`.
 
-Secret scanners such as gitleaks flag the SHA-256 pins in `models.py` as API keys; they are hashes.
+Secret scanners such as gitleaks, run with their default config, flag the SHA-256 pins in `models.py`
+as API keys; they are hashes. The repo's `.gitleaks.toml` (used by CI) allowlists them as 64-hex pins
+in that one file.
 
 ## Reporting a vulnerability
 
