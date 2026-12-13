@@ -38,7 +38,7 @@ jobs:
         if: env.REBUILD == 'true'
         shell: pwsh
         run: Add-Content $env:GITHUB_STEP_SUMMARY "Rebuilt Transcribe-Setup.exe (new hash), so its SmartScreen reputation restarts from zero. Reputation comes only from clean downloads over weeks; Microsoft has no consumer submission route (https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation). Avoid touching installer/ again soon."
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Transcribe-Setup
           path: Transcribe-Setup.exe
