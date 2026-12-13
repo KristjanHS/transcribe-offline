@@ -2,14 +2,7 @@
 
 Offline Estonian and English speech-to-text, small enough to audit.
 
-Install on Windows with one command:
-
-```powershell
-winget install KristjanHS.TranscribeOffline
-```
-
-Windows gets a small GUI. Linux (x86-64) gets a command-line tool, installed from a `git clone` with uv.
-[Quick start](#quick-start) has the steps for both.
+A small GUI on [Windows](#windows), a command-line tool on [Linux](#linux). Once installed, it needs no network.
 
 [![CI](https://github.com/KristjanHS/transcribe-offline/actions/workflows/ci.yml/badge.svg)](https://github.com/KristjanHS/transcribe-offline/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KristjanHS/transcribe-offline/badge)](https://scorecard.dev/viewer/?uri=github.com/KristjanHS/transcribe-offline)
@@ -17,6 +10,8 @@ Windows gets a small GUI. Linux (x86-64) gets a command-line tool, installed fro
 [![License](https://img.shields.io/github/license/KristjanHS/transcribe-offline)](LICENSE)
 
 ## Quick start
+
+### Windows
 
 Windows 10 1803+ or 11, no admin rights. The quickest way is
 [winget](https://learn.microsoft.com/windows/package-manager/winget/):
@@ -41,7 +36,9 @@ With [Scoop](https://scoop.sh), which skips the SmartScreen prompt:
 scoop install https://raw.githubusercontent.com/KristjanHS/transcribe-offline/main/scoop/transcribe-offline.json
 ```
 
-Linux CLI (x86-64), with `git` and [uv](https://docs.astral.sh/uv/):
+### Linux
+
+Command-line tool (x86-64), with `git` and [uv](https://docs.astral.sh/uv/):
 
 ```sh
 git clone https://github.com/KristjanHS/transcribe-offline.git
@@ -50,6 +47,8 @@ uv sync --frozen --no-dev                     # locked, hash-checked libraries
 .venv/bin/python -m transcribe_offline.setup  # pinned, SHA-256-verified models, about 3 GB
 cd .. && ./transcribe -l et talk.mp3          # -l en for English; several files at once are fine
 ```
+
+### More
 
 The rest is in [docs/install.md](docs/install.md): verifying the zip, GPU requirements, what to do when
 Windows or an antivirus blocks setup, upgrades, and a Linux install without the setup script.
