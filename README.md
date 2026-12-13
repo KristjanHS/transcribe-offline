@@ -110,7 +110,7 @@ README's last edit (`python3 scripts/outcome_stats.py`; `app/tests/test_outcome_
 | Outcome | Share | Definition |
 |---|---|---|
 | Agent commits later reverted | 1% | non-merge commits with a `Co-Authored-By: Claude` trailer that a later `Revert` commit undoes |
-| Agent commits that fix a review finding | 5% | the same commits whose subject is a `fix:` that names a review |
+| Agent commits that fix a review finding | 6% | the same commits whose subject is a `fix:` that names a review |
 
 Rewritten from the GUI path of [stt-faster](https://github.com/KristjanHS/stt-faster).
 
@@ -120,7 +120,7 @@ Rewritten from the GUI path of [stt-faster](https://github.com/KristjanHS/stt-fa
 uv --directory app run pytest
 ```
 
-This runs the 51 test functions in `app/tests/` (a static count of `def test_`) with sockets disabled
+This runs the 53 test functions in `app/tests/` (a static count of `def test_`) with sockets disabled
 (`--disable-socket` in `app/pyproject.toml`). `uv --directory app run pytest -m slow` adds the real-model
 smoke test and needs `app/models/`.
 
