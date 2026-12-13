@@ -5,7 +5,7 @@ description = "Minimal offline speech-to-text GUI and Linux CLI (Estonian + Engl
 license = "MIT"
 requires-python = "==3.12.*"
 # certifi: setup.py's root CAs on top of the system store (a fresh Windows lacks huggingface.co's root).
-dependencies = ["certifi==2026.10.18", "faster-whisper==1.2.1"]
+dependencies = ["certifi==2026.11.20", "faster-whisper==1.2.1"]
 
 [dependency-groups]
 dev = ["bandit", "pip-audit", "pyright", "pytest", "pytest-socket", "ruff", "zizmor"]
