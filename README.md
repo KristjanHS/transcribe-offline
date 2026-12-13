@@ -104,6 +104,14 @@ For engineering managers: this repo is one worked example of the
 [delivery process](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) described in
 claudeconf; its [measurements](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/README.md) are there too.
 
+Outcomes, as shares of the commits an agent co-authored, from this repo's git history up to this
+README's last edit (`python3 scripts/outcome_stats.py`; `app/tests/test_outcome_table.py` checks each figure against that history, locally: CI's shallow clone skips it):
+
+| Outcome | Share | Definition |
+|---|---|---|
+| Agent commits later reverted | 1% | non-merge commits with a `Co-Authored-By: Claude` trailer that a later `Revert` commit undoes |
+| Agent commits that fix a review finding | 5% | the same commits whose subject is a `fix:` that names a review |
+
 Rewritten from the GUI path of [stt-faster](https://github.com/KristjanHS/stt-faster).
 
 ## Tests
