@@ -77,7 +77,7 @@ replace the `uv sync` and setup lines above with these steps, which you can read
    Use the GPU only if it shows 4000 MiB+ of memory, driver 528.33+ and compute capability 7.0+.
 2. Libraries, in `app/`: `uv sync --frozen --no-dev`. On a capable GPU, add `--group gpu` (+1.3 GB).
 3. Models: run this in `app/`. The first command only prints the URLs and SHA-256 hashes pinned in
-   `transcribe_offline/models.py` (plain data, about 50 lines; read it first). `curl` downloads each file and
+   `transcribe_offline/models.py` (plain data, about 60 lines; read it first). `curl` downloads each file and
    `sha256sum -c` checks it; a file that fails the check is deleted, so run the loop again.
 
    ```sh

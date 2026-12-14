@@ -62,7 +62,6 @@ Windows or an antivirus blocks setup, upgrades, and a Linux install without the 
 - Runs on an NVIDIA GPU when setup finds one (compute capability 7.0+, such as GTX 16 or RTX, 4000 MiB+
   of memory, driver 528.33+). If the model fails to load on the GPU, or the first file fails there, the
   rest of the run uses the CPU. A native CUDA or cuDNN crash closes the app instead.
-- Needs no network once installed.
 
 ## How it works
 
@@ -92,9 +91,8 @@ quarantined the installer, partly for starting `curl.exe` and `tar.exe`, so it n
 in managed C# code.
 
 **How it is checked.** `uv --directory app run pytest` re-runs the tests with sockets disabled.
-[Tests](#tests) lists the CI gates (ruff, pyright, bandit, pytest, pip-audit) and the release check
-that installs as a standard Windows user. Ruff's `TID251` import ban is described under
-[How it works](#how-it-works) and in [SECURITY.md](SECURITY.md#scope-of-the-import-ban).
+[Tests](#tests) lists the CI gates and the release check that installs as a standard Windows user.
+[SECURITY.md](SECURITY.md#scope-of-the-import-ban) says what the import ban covers and what it misses.
 
 These cases and three more, each with its diff, are in [docs/how-it-was-built.md](docs/how-it-was-built.md).
 The workflow and agent setup are in [claudeconf](https://github.com/KristjanHS/claudeconf).
@@ -104,12 +102,14 @@ For engineering managers: this repo is one worked example of the
 claudeconf; its [measurements](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/README.md) are there too.
 
 Outcomes, as shares of the commits an agent co-authored, from this repo's git history up to this
-README's last edit (`python3 scripts/outcome_stats.py`; `app/tests/test_outcome_table.py` checks each figure against that history, locally: CI's shallow clone skips it):
+README's last edit. `python3 scripts/outcome_stats.py` prints them for the current commit, so later
+commits can shift them. `app/tests/test_outcome_table.py` checks the table in a full clone; CI's shallow
+clone skips it.
 
 | Outcome | Share | Definition |
 |---|---|---|
 | Agent commits later reverted | 1% | non-merge commits with a `Co-Authored-By: Claude` trailer that a later `Revert` commit undoes |
-| Agent commits that fix a review finding | 6% | the same commits whose subject is a `fix:` that names a review |
+| Agent commits that fix a review finding | 5% | the same commits whose subject is a `fix:` that names a review |
 
 Rewritten from the GUI path of [stt-faster](https://github.com/KristjanHS/stt-faster).
 
@@ -135,7 +135,7 @@ also installs as a standard Windows user and fails if setup or the smoke test wr
 - GPU use is NVIDIA only, with the requirements under [What it does](#what-it-does). A PC with any other GPU uses the CPU.
 - Accuracy is not measured in this repo. The real-model smoke test only checks for one known word per
   language.
-- Setup downloads about 3.5 GB once, plus 1.3 GB of CUDA libraries on an NVIDIA GPU. The models take 3.0 GB.
+- Setup downloads about 3.5 GB once, plus 1.3 GB of CUDA libraries on an NVIDIA GPU. The models take about 3 GB.
 - Each file is decoded into memory whole: at least 230 MB of RAM per hour of audio, with no length cap.
 - Audio must be in a whitelisted container and codec (`FORMATS` and `CODECS` in
   `app/transcribe_offline/engine.py`); anything else is refused.

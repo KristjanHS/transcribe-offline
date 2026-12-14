@@ -107,7 +107,9 @@ trusts (`constraint-dependencies` in `app/pyproject.toml`). The NVIDIA wheels' D
 whether App Control allows them is not yet verified. For an allow-list: `uv.exe`'s SHA-256 is
 `UV_EXE_SHA256` in `pins.txt`; hash the Python executables under `app\.uv\python\` and
 `app\.venv\Scripts\` after install. Windows itself logs .NET and PowerShell runs under
-`%LOCALAPPDATA%\Microsoft\` (`CLR_v4.0\UsageLogs`, `Windows\PowerShell`); the release CI allows only those.
+`%LOCALAPPDATA%\Microsoft\` (`CLR_v4.0\UsageLogs`, `Windows\PowerShell`). The release CI
+allows the .NET log, the registry hives, the certificate-revocation cache and an empty `Windows\Caches`
+folder, nothing else.
 
 ## Updates
 

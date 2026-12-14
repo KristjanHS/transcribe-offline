@@ -159,8 +159,9 @@ button and the rotating log went too.
 ```
 
 Outcome, from `git show --stat`: the smoke-test swap added 32 lines and removed 70 across 12 files. The
-shortcut removal was +7/-17, the button +4/-22, the log change +2/-4. SECURITY.md now says "no child
-processes at runtime" with no exception, and the app writes exactly one log file, `logs\app.log`.
+shortcut removal was +7/-17, the button +4/-22, the log change +2/-4. SECURITY.md now says
+our code never starts a child process at runtime, with no exception, and the app writes exactly one log
+file, `logs\app.log`.
 Changing the expected English word to "Vicksburg" fails the smoke test.
 
 ## 5. A CI check that caught a real write
