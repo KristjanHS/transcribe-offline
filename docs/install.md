@@ -3,7 +3,7 @@
 ## Windows 10 1803+ / 11 (no admin rights)
 
 1. Open the [latest release](https://github.com/KristjanHS/transcribe-offline/releases/latest),
-   download `transcribe-offline-vX.Y.Z.zip` under **Assets** and extract it to any folder.
+   download `transcribe-offline-vX.Y.Z.zip` under **Assets** and extract it to a new, empty folder.
    Don't use a OneDrive-synced folder (Desktop and Documents often are).
    Optional, before extracting: check that the zip is the one GitHub built from this repository with
    `gh attestation verify transcribe-offline-vX.Y.Z.zip -R KristjanHS/transcribe-offline`.

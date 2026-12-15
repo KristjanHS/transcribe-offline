@@ -111,9 +111,11 @@ jobs:
         run: |
           $winget = 'C:\Users\' + 'u' * 24 + '\AppData\Local\Microsoft\WinGet\Packages\' +
             'KristjanHS.TranscribeOffline_Microsoft.Winget.Source_8wekyb3d8bbwe\'
-          $long = @(Get-ChildItem -LiteralPath $PWD -Recurse -Force |
+          $all = @(Get-ChildItem -LiteralPath $PWD -Recurse -Force |
             ForEach-Object { $_.FullName.Substring($PWD.Path.Length + 1) } |
-            Where-Object { $_ -notmatch '^(\.git|Links)(\\|$)' -and $winget.Length + $_.Length -gt 259 })
+            Where-Object { $_ -notmatch '^(\.git|Links)(\\|$)' })
+          if (!($all -like 'app\.uv\python\*\Lib\*')) { Write-Host 'Python install not listed'; exit 1 }
+          $long = @($all | Where-Object { $winget.Length + $_.Length -gt 259 })
           $long | ForEach-Object { Write-Host "Too long for winget uninstall: $_" }
           exit [int]($long.Count -gt 0)
       - name: Nothing written outside the folder by install or smoke test (tuser's profile and %TEMP%, uv's registry key)

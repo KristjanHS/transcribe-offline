@@ -91,7 +91,7 @@ models (`app\models`, about 3 GB) and `Transcribe.bat`. Only the zip's own files
 - Measured (python-build-standalone `cpython-3.12.14+20260924` Windows listing): 466 long paths at user `PC`, all `Lib\site-packages\pip*`, as on the owner's PC.
 - Fix: the release zip has no top folder; `setup.py` deletes base-Python pip and `app\.uv\cache` (inside the app folder only), with `\\?\` paths on Windows.
 - CI: `release.yml` fails if an installed relative path exceeds 118 (259 − winget's prefix at a 24-character user name).
-- At the v0.2.9 bump: winget `RelativeFilePath: Transcribe-Setup.exe`, delete scoop's top-level `extract_dir`.
+- At the v0.2.9 bump: winget `RelativeFilePath: Transcribe-Setup.exe` (and its header comment), delete scoop's top-level `extract_dir`.
 
 ## Cleaning up the owner's PC
 

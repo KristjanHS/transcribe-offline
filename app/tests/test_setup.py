@@ -252,8 +252,8 @@ def test_prune_deletes_uv_cache_and_pip_only_from_a_python_inside_the_app_folder
     (root / ".uv" / "cache" / "archive-v0").mkdir(parents=True)
     inside = python_with_pip(root / ".uv" / "python" / "cpython-3.12-windows-x86_64-none")
     outside = python_with_pip(tmp_path / "user-python")
-    setup.prune(root, inside.parents[1], platform="linux")
-    setup.prune(root, outside.parents[1], platform="linux")
+    setup.prune(root, inside.parents[1])  # the real platform: CI's Windows leg deletes via \\?\
+    setup.prune(root, outside.parents[1])
     assert not (root / ".uv" / "cache").exists()
     assert sorted(p.name for p in inside.iterdir()) == ["other"]
     assert sorted(p.name for p in outside.iterdir()) == ["other", "pip", "pip-26.2.1.dist-info"]
