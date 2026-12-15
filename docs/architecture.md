@@ -23,7 +23,7 @@ flowchart TD
 Setup runs once per folder. `Transcribe-Setup.exe` (built from `installer/Setup.cs`) and `install.bat` do
 the same steps: fetch uv, check its hash against `pins.txt`, install Python (the version in `pins.txt`,
 checked against the hashes built into uv) and the locked libraries, then run `python -m transcribe_offline.setup`. That module asks `nvidia-smi` about the GPU, adds the locked
-`gpu` dependency group when the card qualifies, and downloads each model file with its hash checked.
+`gpu` dependency group when the card qualifies, and downloads each model file with its hash checked; on Windows it then opens the app.
 
 At run time `__main__.py` installs `guard.py` before importing anything else. The GUI and the CLI share
 one job runner. `engine.py` opens the audio with PyAV, allowing only local files and a fixed list of

@@ -1,7 +1,8 @@
 """Install time (`python -m transcribe_offline.setup`); the only module with network or processes.
 
 On a capable NVIDIA GPU, adds the locked `gpu` dependency group (uv sync). Then fetches every pinned
-model file into models/<lang>/, verifies its SHA-256, skips files already verified.
+model file into models/<lang>/, verifies its SHA-256, skips files already verified. On Windows it
+then adds a Start-menu shortcut and opens the app, so the first install ends with its window open.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ import http.client
 import logging
 import os
 import ssl
-import subprocess  # nosec B404  # nvidia-smi and uv only, list args
+import subprocess  # nosec B404  # nvidia-smi, uv, powershell and the app's pythonw.exe only, list args
 import sys
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -22,6 +23,7 @@ from typing import IO, Any
 import certifi
 
 from transcribe_offline import APP_ROOT
+from transcribe_offline.engine import LANGUAGES
 from transcribe_offline.models import MODELS, MODELS_ROOT, ModelPin
 
 log = logging.getLogger(__name__)
@@ -158,10 +160,73 @@ def ensure_model(pin: ModelPin, folder: Path, fetch: Fetch = open_url) -> None:
     for name, expected in pin.files.items():
         dest = folder / name
         if dest.is_file() and sha256_of(dest) == expected:
-            log.info("OK       %s", dest)
+            log.info("  already downloaded and checked: %s", name)
             continue
-        log.info("Download %s", pin.url(name))
+        log.info("  downloading %s ...", name)
         download(pin.url(name), dest, expected, fetch)
+
+
+DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP: no console/Ctrl+C
+
+
+def start_app(
+    env: Mapping[str, str] = os.environ,
+    run: Run = subprocess.Popen,
+    platform: str = sys.platform,
+    python: str = sys.executable,
+    root: Path = APP_ROOT,
+) -> None:
+    """What Transcribe.bat does; skipped under CI (release CI, Scoop, the winget Sandbox test)."""
+    if platform != "win32" or "CI" in env:
+        return
+    log.info("Starting Transcribe Offline ...")
+    try:
+        run(
+            [str(Path(python).with_name("pythonw.exe")), "-m", "transcribe_offline"],
+            cwd=root,
+            creationflags=DETACHED,
+        )
+    except OSError as exc:  # setup itself succeeded; Transcribe.bat still starts the app
+        log.warning("Could not start the app: %s", exc)
+
+
+SHORTCUT_PS = (
+    "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:TO_LINK); "
+    "$s.TargetPath = $env:TO_TARGET; $s.Arguments = '-m transcribe_offline'; "
+    "$s.WorkingDirectory = $env:TO_CWD; $s.Save()"
+)
+
+
+def add_start_menu_shortcut(
+    env: Mapping[str, str] = os.environ,
+    run: Run = subprocess.run,
+    platform: str = sys.platform,
+    python: str = sys.executable,
+    root: Path = APP_ROOT,
+) -> None:
+    """Start-menu shortcut to what start_app runs; skipped under CI (Scoop makes its own)."""
+    if platform != "win32" or "CI" in env or "APPDATA" not in env:
+        return
+    windows = env.get("SystemRoot", "C:\\Windows")
+    powershell = str(Path(windows, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
+    programs = Path(env["APPDATA"], "Microsoft", "Windows", "Start Menu", "Programs")
+    paths = {
+        "TO_LINK": str(programs / "Transcribe Offline.lnk"),
+        "TO_TARGET": str(Path(python).with_name("pythonw.exe")),
+        "TO_CWD": str(root),
+    }
+    try:
+        run(
+            [powershell, "-NoProfile", "-NonInteractive", "-Command", SHORTCUT_PS],
+            env={**env, **paths},
+            capture_output=True,
+            timeout=60,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:  # setup itself succeeded
+        log.warning("Could not add the Start-menu shortcut: %s", exc)
+        return
+    log.info("Added Transcribe Offline to the Start menu.")
 
 
 def main(
@@ -169,26 +234,34 @@ def main(
     fetch: Fetch = open_url,
     detect: Callable[[], GpuInfo | None] = detect_gpu,
     sync: Callable[[], bool] = sync_gpu_group,
+    shortcut: Callable[[], None] = add_start_menu_shortcut,
+    start: Callable[[], None] = start_app,
 ) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     info = detect()
     if not gpu_capable(info):
-        log.info("%s: CPU only", info or "No NVIDIA GPU found")
+        log.info("%s: the app will use the processor (CPU).", info or "No NVIDIA graphics card")
     else:
-        log.info("%s: installing GPU libraries (~1.3 GB)", info)
+        log.info("%s: downloading the libraries that let the app use it (about 1.3 GB) ...", info)
         if not sync():
-            log.error("Installing the GPU libraries failed; run setup again.")
+            log.error("Installing the graphics card libraries failed; run setup again.")
             return 1
+    names = {code: name for name, code in LANGUAGES.items()}
     try:
         for model_dir, pin in MODELS.items():
+            log.info(
+                "%s speech model, huggingface.co/%s at %s:", names[model_dir], pin.repo, pin.commit
+            )
             ensure_model(pin, root / model_dir, fetch)
     except ChecksumError as exc:
-        log.error("Checksum mismatch, file deleted: %s", exc)
+        log.error("A download did not match its pinned SHA-256 and was deleted: %s", exc)
         return 1
     except (OSError, http.client.HTTPException) as exc:
-        log.error("Download failed: %s", exc)
+        log.error("Download failed (check the internet connection, then run setup again): %s", exc)
         return 1
-    log.info("Models ready.")
+    log.info("All files are downloaded and checked; from now on the app works offline.")
+    shortcut()
+    start()
     return 0
 
 

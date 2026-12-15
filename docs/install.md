@@ -25,12 +25,15 @@
    `install.bat` instead. It does the same steps. Use `install.bat` too if your antivirus quarantines
    `Transcribe-Setup.exe`: it is a small unsigned exe that downloads and unpacks files, which heuristics
    can mistake for malware.
-3. Start `Transcribe.bat`, which setup creates in the folder (make a shortcut to it on the Desktop if you like). After moving
-   the folder, run the setup again.
+3. Setup adds **Transcribe Offline** to the Start menu and opens the app when it finishes. Later, start
+   it from the Start menu (or `Transcribe.bat` in the folder). After moving the folder, run the setup again.
 
 With [Scoop](https://scoop.sh) instead (no SmartScreen prompt, since Scoop downloads without the browser's
 Mark of the Web): `scoop install https://raw.githubusercontent.com/KristjanHS/transcribe-offline/main/scoop/transcribe-offline.json`
-runs the same setup and adds a Start-menu shortcut; `scoop update transcribe-offline` keeps the downloaded models.
+runs the same setup (without opening the app) and adds a Start-menu shortcut; `scoop update transcribe-offline` keeps the downloaded models.
+
+With winget (see the README): after `winget upgrade`, run `transcribe-offline-setup` again. Uninstall:
+`winget uninstall KristjanHS.TranscribeOffline`, then delete the Start-menu shortcut (path below).
 
 Pick audio files, choose the language, press Start. Each `.txt` is saved beside its audio file, so in a
 OneDrive-synced or shared folder it is synced or shared too.
@@ -39,7 +42,8 @@ Known limit: proxies that require NTLM authentication may block the download.
 
 Upgrade: the app never updates itself; security fixes come as a new release. Extract the
 new zip to a new folder, optionally copy the old `app\models\` folder into the new `app\`, run
-`Transcribe-Setup.exe`. Uninstall: delete the folder.
+`Transcribe-Setup.exe`. Uninstall: delete the folder and the Start-menu shortcut
+(`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Transcribe Offline.lnk`).
 
 ## Linux CLI
 

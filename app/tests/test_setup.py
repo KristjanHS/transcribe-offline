@@ -8,7 +8,7 @@ from typing import IO, Any
 import pytest
 
 from transcribe_offline import setup
-from transcribe_offline.models import MODELS, REQUIRED_FILES, ModelPin
+from transcribe_offline.models import MODELS, MODELS_ROOT, REQUIRED_FILES, ModelPin
 
 DATA = b"model bytes" * 1000
 GOOD = hashlib.sha256(DATA).hexdigest()
@@ -146,22 +146,87 @@ def test_sync_gpu_group_runs_bundled_uv_frozen(tmp_path: Path) -> None:
     assert run.cmd[0] == "uv"  # the user's own uv, on PATH
 
 
+def test_start_app_opens_the_venv_pythonw_detached_on_windows_outside_ci(tmp_path: Path) -> None:
+    python = str(tmp_path / ".venv" / "Scripts" / "python.exe")
+    run = FakeRun()
+    setup.start_app(env={}, run=run, platform="win32", python=python, root=tmp_path)
+    assert run.cmd == [
+        str(tmp_path / ".venv" / "Scripts" / "pythonw.exe"),
+        "-m",
+        "transcribe_offline",
+    ]
+    assert run.kwargs == {"cwd": tmp_path, "creationflags": setup.DETACHED}
+    for env, platform in (({"CI": "1"}, "win32"), ({}, "linux")):
+        skipped = FakeRun()
+        setup.start_app(env=env, run=skipped, platform=platform, python=python, root=tmp_path)
+        assert skipped.cmd == []
+
+
+def test_start_menu_shortcut_runs_the_venv_pythonw_on_windows_outside_ci(tmp_path: Path) -> None:
+    python = str(tmp_path / ".venv" / "Scripts" / "python.exe")
+    env = {"APPDATA": "C:\\Users\\u\\AppData\\Roaming", "SystemRoot": "D:\\Win"}
+    run = FakeRun()
+    setup.add_start_menu_shortcut(env=env, run=run, platform="win32", python=python, root=tmp_path)
+    powershell = Path("D:\\Win", "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    flags = ["-NoProfile", "-NonInteractive", "-Command"]
+    assert run.cmd == [str(powershell), *flags, setup.SHORTCUT_PS]
+    programs = Path(env["APPDATA"], "Microsoft", "Windows", "Start Menu", "Programs")
+    assert run.kwargs["env"] | env == run.kwargs["env"]
+    assert run.kwargs["env"]["TO_LINK"] == str(programs / "Transcribe Offline.lnk")
+    assert run.kwargs["env"]["TO_TARGET"] == str(tmp_path / ".venv" / "Scripts" / "pythonw.exe")
+    assert run.kwargs["env"]["TO_CWD"] == str(tmp_path)
+    assert run.kwargs["check"] is True  # a failing PowerShell must reach the warning
+    for skip_env, platform in ((env | {"CI": "1"}, "win32"), (env, "linux")):
+        skipped = FakeRun()
+        setup.add_start_menu_shortcut(env=skip_env, run=skipped, platform=platform, python=python)
+        assert skipped.cmd == []
+
+
+def test_start_menu_shortcut_failure_only_warns(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    def fail(cmd: list[str], **kwargs: Any) -> Any:
+        raise OSError("powershell blocked")
+
+    env = {"APPDATA": str(tmp_path)}
+    setup.add_start_menu_shortcut(env=env, run=fail, platform="win32", root=tmp_path)
+    assert "Could not add the Start-menu shortcut: powershell blocked" in caplog.text
+
+
 def fail_fetch(url: str) -> IO[bytes]:
     raise OSError("offline")
+
+
+def no_start() -> None:
+    raise AssertionError("app started or shortcut added after a failed setup")
 
 
 def test_main_capable_gpu_syncs_before_models_and_stops_if_sync_fails(tmp_path: Path) -> None:
     def gpu() -> setup.GpuInfo:
         return setup.GpuInfo("RTX 3060", 12288, (560, 94), (8, 6))
 
-    assert setup.main(tmp_path, refuse, detect=gpu, sync=lambda: False) == 1
+    failed = setup.main(
+        tmp_path, refuse, detect=gpu, sync=lambda: False, shortcut=no_start, start=no_start
+    )
+    assert failed == 1
 
 
 def test_main_without_gpu_skips_sync(tmp_path: Path) -> None:
     def no_sync() -> bool:
         raise AssertionError("gpu group synced without a capable GPU")
 
-    assert setup.main(tmp_path, fail_fetch, detect=lambda: None, sync=no_sync) == 1
+    failed = setup.main(
+        tmp_path, fail_fetch, detect=lambda: None, sync=no_sync, shortcut=no_start, start=no_start
+    )
+    assert failed == 1
+
+
+@pytest.mark.slow
+def test_main_adds_the_shortcut_then_starts_the_app_once_the_installed_models_verify() -> None:
+    done: list[str] = []
+    shortcut, start = (lambda: done.append("shortcut")), (lambda: done.append("start"))
+    assert setup.main(MODELS_ROOT, refuse, detect=lambda: None, shortcut=shortcut, start=start) == 0
+    assert done == ["shortcut", "start"]
 
 
 def test_tls_context_adds_roots_a_fresh_windows_store_lacks() -> None:

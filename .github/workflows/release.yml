@@ -78,9 +78,10 @@ jobs:
           $link = New-Item -ItemType SymbolicLink -Path "$PWD\Links\Transcribe-Setup.exe" -Target "$PWD\Transcribe-Setup.exe"
           .github\scripts\as-standard-user.ps1 $link.FullName
       - &launcher
-        name: Transcribe.bat starts the venv's pythonw.exe from app\
+        name: Transcribe.bat starts the venv's pythonw.exe from app\; setup did not start it (CI is set)
         shell: pwsh
         run: |
+          if (Get-Process pythonw -ErrorAction SilentlyContinue) { exit 1 }
           $expected = "@cd /d `"%~dp0app`"`r`n@start `"`" `".venv\Scripts\pythonw.exe`" -m transcribe_offline`r`n"
           Get-Content Transcribe.bat
           if ((Get-Content -Raw Transcribe.bat) -ne $expected) { exit 1 }
@@ -123,6 +124,19 @@ jobs:
           if (!$LASTEXITCODE) { $new += "tuser's HKCU\Software\Python\Astral" }
           $new | ForEach-Object { Write-Host "Written outside the folder: $_" }
           exit [int]($new.Count -gt 0)  # not reg.exe's exit code
+      - name: Outside CI, setup's Start-menu shortcut runs what Transcribe.bat runs, as tuser (after the check above)
+        working-directory: app
+        shell: pwsh
+        run: |
+          $code = "import os; os.environ.pop('CI'); from transcribe_offline import setup; setup.add_start_menu_shortcut()"
+          ..\.github\scripts\as-standard-user.ps1 "$PWD\.venv\Scripts\python.exe" "-c `"$code`""
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $h = (Get-CimInstance Win32_UserProfile | Where-Object LocalPath -Like '*\tuser').LocalPath
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut(
+            "$h\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Transcribe Offline.lnk")  # empty if missing
+          $lnk | Format-List TargetPath, Arguments, WorkingDirectory
+          if ($lnk.TargetPath -ne "$PWD\.venv\Scripts\pythonw.exe" -or $lnk.Arguments -ne '-m transcribe_offline' -or
+            $lnk.WorkingDirectory -ne "$PWD") { exit 1 }
   publish:
     needs: [setup-exe, install-and-smoke]
     if: startsWith(github.ref, 'refs/tags/')

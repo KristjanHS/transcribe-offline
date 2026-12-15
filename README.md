@@ -9,32 +9,38 @@ A small GUI on [Windows](#windows), a command-line tool on [Linux](#linux). Once
 [![Latest release](https://img.shields.io/github/v/release/KristjanHS/transcribe-offline?sort=semver&label=latest%20release)](https://github.com/KristjanHS/transcribe-offline/releases/latest)
 [![License](https://img.shields.io/github/license/KristjanHS/transcribe-offline)](LICENSE)
 
+![The Linux CLI transcribing a 26-second English clip, then the transcript printed with timestamps](docs/img/linux-demo.gif)
+
 ## Quick start
 
 ### Windows
 
-Windows 10 1803+ or 11, no admin rights. The quickest way is
-[winget](https://learn.microsoft.com/windows/package-manager/winget/):
+Windows 10 or 11. You don't need to be an administrator.
 
-```powershell
-winget install KristjanHS.TranscribeOffline
-transcribe-offline-setup  # in a new terminal if winget says it changed PATH
-```
+1. Right-click the Start button and choose **Terminal** (on Windows 10: **Windows PowerShell**).
+2. Paste this line and press Enter:
 
-Setup prints its folder; start `Transcribe.bat` there.
+   ```powershell
+   winget install KristjanHS.TranscribeOffline
+   ```
 
-Or by hand:
+   If it asks you to agree to terms, type `Y` and press Enter. If it says `winget` is not recognized,
+   install from the zip instead ([docs/install.md](docs/install.md)).
 
-1. Download `transcribe-offline-vX.Y.Z.zip` from the [latest release](https://github.com/KristjanHS/transcribe-offline/releases/latest)
-   and extract it to a folder OneDrive doesn't sync.
-2. Double-click `Transcribe-Setup.exe`, then start the `Transcribe.bat` that setup creates in the
-   folder. Pick audio files, choose the language, press Start.
+3. Close that window and open a new one the same way. Paste this line and press Enter:
 
-With [Scoop](https://scoop.sh), which skips the SmartScreen prompt:
+   ```powershell
+   transcribe-offline-setup
+   ```
 
-```powershell
-scoop install https://raw.githubusercontent.com/KristjanHS/transcribe-offline/main/scoop/transcribe-offline.json
-```
+   It downloads the speech models (about 3.5 GB, so it can take a while) and opens the app when done.
+4. Next time, open **Transcribe Offline** from the Start menu.
+
+Pick your audio files, choose the language and press **Start**. Each transcript is saved as a `.txt`
+file next to its audio file.
+
+Other ways to install ([Scoop](https://scoop.sh) or the zip from the release page) are in
+[docs/install.md](docs/install.md).
 
 ### Linux
 
@@ -47,8 +53,6 @@ uv sync --frozen --no-dev                     # locked, hash-checked libraries
 .venv/bin/python -m transcribe_offline.setup  # pinned, SHA-256-verified models, about 3 GB
 cd .. && ./transcribe -l et talk.mp3          # -l en for English; several files at once are fine
 ```
-
-![The Linux CLI transcribing a 26-second English clip, then the transcript printed with timestamps](docs/img/linux-demo.gif)
 
 ### More
 

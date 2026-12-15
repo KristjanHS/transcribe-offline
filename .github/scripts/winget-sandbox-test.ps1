@@ -61,7 +61,7 @@ $patched = $text.Replace('$Script | Out-File -Path ', '$Script | Out-File -FileP
 if ($patched -eq $text) { throw 'SandboxTest.ps1: the Out-File -Path line to patch was not found' }
 Set-Content $sandboxTest $patched -Encoding UTF8 -NoNewline
 
-# CI makes Transcribe-Setup.exe exit without waiting for Enter.
+# CI makes Transcribe-Setup.exe exit without waiting for Enter, and setup not open the app.
 $inSandbox = {
     if (-not (Get-Command transcribe-offline-setup -ErrorAction SilentlyContinue)) { exit 2 }
     # 2>&1 puts uv's progress lines in the log; "$_" shows them as text, not as Windows PowerShell 5.1 errors.

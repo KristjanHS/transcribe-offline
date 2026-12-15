@@ -1,0 +1,74 @@
+# Debug: `winget uninstall KristjanHS.TranscribeOffline` fails with "directory is not empty"
+
+Start the session with the `systematic-debugging` skill. Goal: find the root cause, reproduce it, fix it,
+and add a check that fails before the fix and passes after it.
+
+## Symptom (v0.2.8, installed via winget, setup completed, app used)
+
+```
+C:\offline demo>winget uninstall KristjanHS.TranscribeOffline
+Found Transcribe Offline [KristjanHS.TranscribeOffline]
+Starting package uninstall...
+An unexpected error occurred while executing the command:
+remove_all: The directory is not empty.: "C:\Users\PC\AppData\Local\Microsoft\WinGet\Packages\KristjanHS.TranscribeOffline_Microsoft.Winget.Source_8wekyb3d8bbwe\transcribe-offline-v0.2.8"
+Uninstall failed with exit code: 0x8a150003 : Executing command failed
+```
+
+## Ruled out
+
+- The app still running: `tasklist /fi "imagename eq pythonw.exe"` → no tasks (2026-12-15).
+- `--purge` as a fix (step 3, 2026-12-15): winget-cli `PortableInstaller::RemoveExpectedState` runs `remove_all` on the
+  zip folder (an indexed Directory entry) before `RemoveInstallDirectory` reads `Purge`; H1–H4 decide.
+
+## Constraints on the fix
+
+- `installer/` and `Transcribe-Setup.exe` are frozen: winget has reviewed the exe, and its reused hash
+  keeps its reputation. Stop and ask before any fix that needs `installer/Setup.cs`.
+- The 0.2.8 files in `.github/winget/` stay as they are. A manifest change goes into the next
+  version's files.
+- Can change: `app/` (`transcribe_offline/setup.py` runs last during install), `install.bat`, `scoop/`, docs,
+  and the next version's winget manifests. CLAUDE.md invariants still hold. Invariant 3 rules out moving
+  uv's cache or Python outside the install folder.
+
+## Hypotheses: falsify each one before fixing
+
+The folder holds uv's cache (`app\.uv\cache`), uv's managed Python (`app\.uv\python`), `app\.venv`, the
+models (`app\models`, about 3 GB) and `Transcribe.bat`. Only the zip's own files are known to winget.
+
+| # | Hypothesis | Evidence that refutes it |
+|---|---|---|
+| H1 | Reparse points: uv's managed Python install contains a directory junction (minor-version link), and winget's `std::filesystem::remove_all` fails on it | No reparse points under the folder (step 2c) |
+| H2 | A path longer than 260 characters (the WinGet package folder is already about 120), with `LongPathsEnabled` = 0 | Longest path ≤ 260 characters, or LongPathsEnabled = 1, and it still fails |
+| H3 | Another process has a file open in the folder (Defender, the search indexer, a terminal or Explorer window, a leftover `python.exe`/`uv.exe`), leaving a delete pending | Resource Monitor shows no handles, and the step 1 retry fails again in the same way |
+| H4 | Read-only files that `remove_all` cannot delete | No read-only files (step 2d) |
+| H5 | winget's uninstall for a portable app from a zip calls `remove_all` on the zip's top folder only with or without `--purge`, and fails on files it never installed | The winget-cli source (step 3) shows otherwise, or `--purge` gives the same error |
+
+## Steps
+
+1. **[USER, Windows]** Retry with logs:
+   `winget uninstall --purge --verbose-logs KristjanHS.TranscribeOffline`
+   Then open the newest `WinGet-*.log` in
+   `%LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir` and paste
+   the lines around `remove_all`.
+2. **[USER, Windows PowerShell]** `$d = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\KristjanHS.TranscribeOffline_Microsoft.Winget.Source_8wekyb3d8bbwe"`, then:
+   a. What's left: `Get-ChildItem -LiteralPath $d -Recurse -Force | Measure-Object | % Count`
+   b. Longest paths: `Get-ChildItem -LiteralPath $d -Recurse -Force | Sort-Object { $_.FullName.Length } -Descending | Select-Object -First 3 @{n='Len';e={$_.FullName.Length}}, FullName`
+      and `(Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem).LongPathsEnabled`
+   c. Reparse points: `Get-ChildItem -LiteralPath $d -Recurse -Force -Attributes ReparsePoint | Select-Object FullName, LinkType, Target`
+   d. Read-only files: `Get-ChildItem -LiteralPath $d -Recurse -Force -File -Attributes ReadOnly | Measure-Object | % Count`
+   e. Handles: Resource Monitor → CPU → Associated Handles → search `TranscribeOffline`.
+3. **[agent]** Read winget-cli's portable uninstall code on GitHub (`microsoft/winget-cli`, look for
+   `PortableInstaller` and `remove_all`): when does it call `remove_all`, and on which paths, with and without
+   `--purge`? Check whether it is a known issue there.
+4. **[agent]** Reproduce in a clean machine: add an uninstall step to `.github/scripts/winget-sandbox-test.ps1`
+   (after setup, run `winget uninstall` and fail if it fails or the package folder is still there). Before
+   writing any fix, show that it fails on 0.2.8.
+5. **[agent]** Fix the root cause within the constraints above. Rerun the Sandbox test and show it passes.
+   Run `uv run pytest`, ruff and pyright in `app/`. Update the README's uninstall note if users still have
+   to do anything.
+
+## Cleaning up the owner's PC
+
+The folder can be deleted, then `winget uninstall` run again to clear winget's record. Do this only after
+step 2 has captured the evidence:
+`rmdir /s /q "%LOCALAPPDATA%\Microsoft\WinGet\Packages\KristjanHS.TranscribeOffline_Microsoft.Winget.Source_8wekyb3d8bbwe"`

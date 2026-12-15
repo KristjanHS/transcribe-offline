@@ -6,8 +6,11 @@
     "url": "https://github.com/KristjanHS/transcribe-offline/releases/download/v0.2.8/transcribe-offline-v0.2.8.zip",
     "hash": "72c3e7a3ca66d7ee17b8e83f7345adce18825cf6f589fe9c408a9f55b27c7596",
     "extract_dir": "transcribe-offline-v0.2.8",
+    "##": "Scoop makes shortcuts before post_install, so pre_install leaves an empty Transcribe.bat; setup overwrites it.",
+    "pre_install": "New-Item \"$dir\\Transcribe.bat\" -ItemType File -Force | Out-Null",
     "post_install": [
         "$env:CI = '1'",
+        "Write-Host 'Transcribe Offline: downloading what it needs to work offline: Python, its libraries and the Estonian and English speech models (about 3.5 GB, more with an NVIDIA graphics card). On a slow connection this takes a while. Every file is checked against pinned SHA-256 hashes; nothing from your computer is uploaded.'",
         "& \"$dir\\Transcribe-Setup.exe\"",
         "if ($LASTEXITCODE) { abort 'Transcribe-Setup.exe failed (see above). Fix the network, then: scoop uninstall transcribe-offline; scoop install <this manifest URL>' }"
     ],
@@ -17,6 +20,7 @@
             "Transcribe Offline"
         ]
     ],
+    "notes": "Start Transcribe Offline from the Start menu. It works without the internet from now on.",
     "persist": "app\\models",
     "checkver": "github",
     "autoupdate": {
