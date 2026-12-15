@@ -25,6 +25,13 @@ Uninstall failed with exit code: 0x8a150003 : Executing command failed
 - Step 1 (2026-12-15 18:56:58): `Removing directory at …\transcribe-offline-v0.2.8` (.852), `remove_all: The directory is not empty` (.856), 4 ms later.
   Too fast to delete thousands of files, unless an earlier attempt already did: step 2a's count decides.
 - Step 2 (partial): every top-level zip file is still there, and `app` sorts first on NTFS, so `remove_all` fails inside `app\`. H4 refuted: 0 read-only files.
+- Step 2a–c: 8288 items left; the only reparse point is `app\.uv\python\cpython-3.12-windows-x86_64-none` (H1 lives; it sorts before `cpython-3.12.14-…`).
+- H2 open: LongPathsEnabled = 1, but paths reach 294 characters, and it only applies if winget.exe is longPathAware (unchecked). Step 2f decides.
+
+## Next step on the owner's PC
+
+2f. **[USER]** `cmd /c rmdir "$d\transcribe-offline-v0.2.8\app\.uv\python\cpython-3.12-windows-x86_64-none"` (removes the junction only), then `winget uninstall --verbose-logs KristjanHS.TranscribeOffline`.
+   Success = H1 confirmed. The same error at a path over 260 characters = H2. Any other error: paste it.
 
 ## Constraints on the fix
 
