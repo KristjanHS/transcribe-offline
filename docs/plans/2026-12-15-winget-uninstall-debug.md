@@ -86,8 +86,15 @@ models (`app\models`, about 3 GB) and `Transcribe.bat`. Only the zip's own files
    Run `uv run pytest`, ruff and pyright in `app/`. Update the README's uninstall note if users still have
    to do anything.
 
+## Step 5 design: user decision, open it at the next session's start
+
+- Prefix to `Lib\` is 200 chars (user `PC`); fixed parts: winget's 119, frozen `Setup.cs`'s `app\.uv\python\` (15), uv's `cpython-3.12.14-windows-x86_64-none\` (36).
+- Model (local Linux CPython 3.12.11 tree mapped to Windows paths): non-pip stdlib reaches 266 chars at user `PC`, 284 at a 20-char user; deleting pip alone is not enough.
+- First: measure the real Windows tree (python-build-standalone `cpython-3.12.14-…-windows-x86_64` archive listing): long paths per folder, at 2- and 20-char user names.
+- Options to put to the user: flatten the zip's top folder (−26, next manifest's `RelativeFilePath`) + delete pip/caches in `setup.py`;
+  a README pre-uninstall command; or a `Setup.cs` change (frozen: ask). Add a CI check: max relative path ≤ 259 − winget prefix at a 20-char user.
+- Sandbox user `WDAGUtilityAccount` (17 chars) makes paths longer than on the owner's PC: expect step 4 to reproduce.
+
 ## Cleaning up the owner's PC
 
-The folder can be deleted, then `winget uninstall` run again to clear winget's record. Do this only after
-step 2 has captured the evidence:
-`rmdir /s /q "%LOCALAPPDATA%\Microsoft\WinGet\Packages\KristjanHS.TranscribeOffline_Microsoft.Winget.Source_8wekyb3d8bbwe"`
+Done 2026-12-15: step 2g's long-path delete let `winget uninstall` succeed.
