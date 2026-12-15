@@ -1,4 +1,5 @@
 # Debug: `winget uninstall KristjanHS.TranscribeOffline` fails with "directory is not empty"
+Status: ✅ SHIPPED 2026-12-15 (3a0814b, 9ab9846); the Sandbox run on v0.2.9 confirms it.
 
 Start the session with the `systematic-debugging` skill. Goal: find the root cause, reproduce it, fix it,
 and add a check that fails before the fix and passes after it.
