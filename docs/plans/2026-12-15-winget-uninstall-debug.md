@@ -32,6 +32,10 @@ Uninstall failed with exit code: 0x8a150003 : Executing command failed
 
 2f. **[USER]** `cmd /c rmdir "$d\transcribe-offline-v0.2.8\app\.uv\python\cpython-3.12-windows-x86_64-none"` (removes the junction only), then `winget uninstall --verbose-logs KristjanHS.TranscribeOffline`.
    Result (2026-12-15): the junction removed, the same error. H1 alone does not explain it.
+- Retry deleted nothing (8287 left); 471 paths > 259 chars; H3 refuted (no handles). First entry in walk order, 261 chars:
+  `app\.uv\cache\archive-v0\CL1EvFKl49QMZ5XI\huggingface_hub\inference\_generated\types\automatic_speech_recognition.py`.
+- Lead (H2, untested): winget.exe not longPathAware, so a >259-char remove is skipped as not-found, then its parent's RemoveDirectory fails.
+2g. **[USER]** Predict: the 3 entries left in `types` are all ≥ 260 chars. Then delete every path > 259 deepest-first and re-run uninstall: success = H2.
 
 ## Constraints on the fix
 
