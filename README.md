@@ -48,6 +48,8 @@ uv sync --frozen --no-dev                     # locked, hash-checked libraries
 cd .. && ./transcribe -l et talk.mp3          # -l en for English; several files at once are fine
 ```
 
+![The Linux CLI transcribing a 26-second English clip, then the transcript printed with timestamps](docs/img/linux-demo.gif)
+
 ### More
 
 The rest is in [docs/install.md](docs/install.md): verifying the zip, GPU requirements, what to do when
