@@ -1,5 +1,5 @@
 # Install the winget package in a fresh Windows Sandbox and run transcribe-offline-setup in it, as winget-pkgs
-# reviewers do. Needs Windows Sandbox enabled. From the repo folder, in a normal (not administrator) PowerShell:
+# reviewers do, then uninstall it. Needs Windows Sandbox enabled. From the repo folder, in a normal (not administrator) PowerShell:
 #   powershell -ExecutionPolicy Bypass -File .github\scripts\winget-sandbox-test.ps1 [-Ref <commit>]
 # -ExecutionPolicy Bypass applies to that one process only; it changes no setting.
 # Without -Ref it tests the manifests in .github\winget. With -Ref it fetches the manifests committed at that
@@ -14,8 +14,9 @@
 # - The install and transcribe-offline-setup run only inside the Sandbox, which is discarded when it closes.
 #   The Sandbox can write to an empty folder in the first location and to SandboxTest's data folder.
 #
-# Exit code: 0 = installed; 1 = transcribe-offline-setup failed (its message is in the log above);
-# 2 = the package did not install; 3 = this test itself failed. The Sandbox window stays open; the next run closes it.
+# Exit code: 0 = installed, set up and uninstalled; 1 = transcribe-offline-setup failed (its message is in the log above);
+# 2 = the package did not install; 3 = this test itself failed; 4 = winget uninstall failed or left the package folder
+# (the log lists what is left). The Sandbox window stays open; the next run closes it.
 param([string]$Ref, [int]$Minutes = 60)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -65,7 +66,23 @@ Set-Content $sandboxTest $patched -Encoding UTF8 -NoNewline
 $inSandbox = {
     if (-not (Get-Command transcribe-offline-setup -ErrorAction SilentlyContinue)) { exit 2 }
     # 2>&1 puts uv's progress lines in the log; "$_" shows them as text, not as Windows PowerShell 5.1 errors.
-    $env:CI = '1'; transcribe-offline-setup 2>&1 | ForEach-Object { "$_" } | Out-Host; exit $LASTEXITCODE
+    $env:CI = '1'; transcribe-offline-setup 2>&1 | ForEach-Object { "$_" } | Out-Host
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    $roots = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages", "$env:ProgramFiles\WinGet\Packages"
+    $d = Get-ChildItem $roots -Directory -Filter 'KristjanHS.TranscribeOffline_*' -ErrorAction SilentlyContinue |
+        Select-Object -First 1 -ExpandProperty FullName
+    if (-not $d) { exit 2 }
+    winget uninstall --exact --id KristjanHS.TranscribeOffline --disable-interactivity --accept-source-agreements 2>&1 |
+        ForEach-Object { "$_" } | Out-Host
+    $uninstall = $LASTEXITCODE
+    if (-not $uninstall -and -not (Test-Path -LiteralPath $d)) { exit 0 }
+    $all = @(Get-ChildItem -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue)
+    Write-Host "winget uninstall exit code: $uninstall; left in ${d}: $($all.Count) items"
+    Write-Host "LongPathsEnabled: $((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem).LongPathsEnabled)"
+    $all | Sort-Object { $_.FullName.Length } -Descending | Select-Object -First 3 @{n='Len';e={$_.FullName.Length}}, FullName | Out-Host
+    $all | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint } | Select-Object FullName, LinkType, Target | Out-Host
+    Write-Host "Read-only files: $(@($all | Where-Object { -not $_.PSIsContainer -and $_.IsReadOnly }).Count)"
+    exit 4
 }
 & $sandboxTest $manifest.FullName $inSandbox -MapFolder $mapped.FullName -Unattended $Minutes
 if ($LASTEXITCODE) { throw "SandboxTest.ps1 failed with exit code $LASTEXITCODE" }
