@@ -20,6 +20,11 @@ Uninstall failed with exit code: 0x8a150003 : Executing command failed
 - `--purge` as a fix (step 3, 2026-12-15): winget-cli `PortableInstaller::RemoveExpectedState` runs `remove_all` on the
   zip folder (an indexed Directory entry) before `RemoveInstallDirectory` reads `Purge`; H1–H4 decide.
 
+## Evidence
+
+- Step 1 (2026-12-15 18:56:58): `Removing directory at …\transcribe-offline-v0.2.8` (.852), `remove_all: The directory is not empty` (.856), 4 ms later.
+  Too fast to delete thousands of files, unless an earlier attempt already did: step 2a's count decides.
+
 ## Constraints on the fix
 
 - `installer/` and `Transcribe-Setup.exe` are frozen: winget has reviewed the exe, and its reused hash
