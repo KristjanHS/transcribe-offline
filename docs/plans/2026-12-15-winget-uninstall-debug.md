@@ -63,7 +63,8 @@ models (`app\models`, about 3 GB) and `Transcribe.bat`. Only the zip's own files
 4. **[agent]** Reproduce in a clean machine: add an uninstall step to `.github/scripts/winget-sandbox-test.ps1`
    (after setup, run `winget uninstall` and fail if it fails or the package folder is still there). Before
    writing any fix, show that it fails on 0.2.8.
-   **[USER, Windows]** Script done: on failure it exits 4 and prints the step 2b–d checks. Run it with the steps 1–2 commands and paste its log.
+   **[USER, Windows]** Script done (unrun). From the repo folder: `powershell -ExecutionPolicy Bypass -File .github\scripts\winget-sandbox-test.ps1`;
+   exit 4 + the printed step 2b–d checks = reproduced on 0.2.8. Paste its log; check the echoed script for wrapped lines.
 5. **[agent]** Fix the root cause within the constraints above. Rerun the Sandbox test and show it passes.
    Run `uv run pytest`, ruff and pyright in `app/`. Update the README's uninstall note if users still have
    to do anything.

@@ -68,20 +68,29 @@ $inSandbox = {
     # 2>&1 puts uv's progress lines in the log; "$_" shows them as text, not as Windows PowerShell 5.1 errors.
     $env:CI = '1'; transcribe-offline-setup 2>&1 | ForEach-Object { "$_" } | Out-Host
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    # Keep lines here under 110 characters: SandboxTest.ps1 writes this block to a file and may wrap them.
     $roots = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages", "$env:ProgramFiles\WinGet\Packages"
-    $d = Get-ChildItem $roots -Directory -Filter 'KristjanHS.TranscribeOffline_*' -ErrorAction SilentlyContinue |
+    $d = Get-ChildItem $roots -Directory -Filter 'KristjanHS.TranscribeOffline_*' -ErrorAction Ignore |
         Select-Object -First 1 -ExpandProperty FullName
-    if (-not $d) { exit 2 }
-    winget uninstall --exact --id KristjanHS.TranscribeOffline --disable-interactivity --accept-source-agreements 2>&1 |
-        ForEach-Object { "$_" } | Out-Host
+    if (-not $d) { exit 3 }
+    # By product code (the folder name): a local-manifest install does not match the package id.
+    winget uninstall --product-code (Split-Path $d -Leaf) --exact --disable-interactivity `
+        --accept-source-agreements 2>&1 | ForEach-Object { "$_" } | Out-Host
     $uninstall = $LASTEXITCODE
     if (-not $uninstall -and -not (Test-Path -LiteralPath $d)) { exit 0 }
-    $all = @(Get-ChildItem -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue)
+    $all = @(Get-ChildItem -LiteralPath $d -Recurse -Force -ErrorVariable listErr `
+        -ErrorAction SilentlyContinue)
     Write-Host "winget uninstall exit code: $uninstall; left in ${d}: $($all.Count) items"
-    Write-Host "LongPathsEnabled: $((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem).LongPathsEnabled)"
-    $all | Sort-Object { $_.FullName.Length } -Descending | Select-Object -First 3 @{n='Len';e={$_.FullName.Length}}, FullName | Out-Host
-    $all | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint } | Select-Object FullName, LinkType, Target | Out-Host
-    Write-Host "Read-only files: $(@($all | Where-Object { -not $_.PSIsContainer -and $_.IsReadOnly }).Count)"
+    # Windows PowerShell 5.1 cannot list paths over 260 characters: those show up here as errors.
+    Write-Host "Errors listing the folder: $($listErr.Count)"; $listErr | Select-Object -First 3 | Out-Host
+    $fs = Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem
+    Write-Host "LongPathsEnabled: $($fs.LongPathsEnabled)"
+    $all | Sort-Object { $_.FullName.Length } -Descending |
+        Select-Object -First 3 @{n='Len';e={$_.FullName.Length}}, FullName | Out-Host
+    $all | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint } |
+        Select-Object FullName, LinkType, Target | Out-Host
+    $readOnly = @($all | Where-Object { -not $_.PSIsContainer -and $_.IsReadOnly })
+    Write-Host "Read-only files: $($readOnly.Count)"
     exit 4
 }
 & $sandboxTest $manifest.FullName $inSandbox -MapFolder $mapped.FullName -Unattended $Minutes
@@ -90,7 +99,7 @@ if ($LASTEXITCODE) { throw "SandboxTest.ps1 failed with exit code $LASTEXITCODE"
 $results = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\SandboxTest\Results'
 $metadata = Get-Content (Join-Path $results 'metadata.json') -Raw | ConvertFrom-Json
 Write-Host "winget install exit code: $($metadata.InstallExitCodeHex)"
-Write-Host "transcribe-offline-setup $version exit code: $($metadata.ScriptExitCode)"
+Write-Host "Sandbox script ($version setup and uninstall) exit code: $($metadata.ScriptExitCode)"
 $code = $metadata.ScriptExitCode
 if ($metadata.InstallExitCode -or (-not $metadata.ScriptSucceeded -and -not $code)) { $code = 2 }
 exit $code
