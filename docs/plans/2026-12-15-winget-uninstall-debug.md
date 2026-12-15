@@ -86,14 +86,12 @@ models (`app\models`, about 3 GB) and `Transcribe.bat`. Only the zip's own files
    Run `uv run pytest`, ruff and pyright in `app/`. Update the README's uninstall note if users still have
    to do anything.
 
-## Step 5 design: user decision, open it at the next session's start
+## Step 5 design: ruled 2026-12-15 (user)
 
-- Prefix to `Lib\` is 200 chars (user `PC`); fixed parts: winget's 119, frozen `Setup.cs`'s `app\.uv\python\` (15), uv's `cpython-3.12.14-windows-x86_64-none\` (36).
-- Model (local Linux CPython 3.12.11 tree mapped to Windows paths): non-pip stdlib reaches 266 chars at user `PC`, 284 at a 20-char user; deleting pip alone is not enough.
-- First: measure the real Windows tree (python-build-standalone `cpython-3.12.14-…-windows-x86_64` archive listing): long paths per folder, at 2- and 20-char user names.
-- Options to put to the user: flatten the zip's top folder (−26, next manifest's `RelativeFilePath`) + delete pip/caches in `setup.py`;
-  a README pre-uninstall command; or a `Setup.cs` change (frozen: ask). Add a CI check: max relative path ≤ 259 − winget prefix at a 20-char user.
-- Sandbox user `WDAGUtilityAccount` (17 chars) makes paths longer than on the owner's PC: expect step 4 to reproduce.
+- Measured (python-build-standalone `cpython-3.12.14+20260924` Windows listing): 466 long paths at user `PC`, all `Lib\site-packages\pip*`, as on the owner's PC.
+- Fix: the release zip has no top folder; `setup.py` deletes base-Python pip and `app\.uv\cache` (inside the app folder only), with `\\?\` paths on Windows.
+- CI: `release.yml` fails if an installed relative path exceeds 118 (259 − winget's prefix at a 24-character user name).
+- At the v0.2.9 bump: winget `RelativeFilePath: Transcribe-Setup.exe`, delete scoop's top-level `extract_dir`.
 
 ## Cleaning up the owner's PC
 

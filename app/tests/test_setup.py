@@ -2,7 +2,8 @@ import hashlib
 import io
 import ssl
 import sys
-from pathlib import Path
+from collections.abc import Callable
+from pathlib import Path, PureWindowsPath
 from typing import IO, Any
 
 import pytest
@@ -224,9 +225,44 @@ def test_main_without_gpu_skips_sync(tmp_path: Path) -> None:
 @pytest.mark.slow
 def test_main_adds_the_shortcut_then_starts_the_app_once_the_installed_models_verify() -> None:
     done: list[str] = []
-    shortcut, start = (lambda: done.append("shortcut")), (lambda: done.append("start"))
-    assert setup.main(MODELS_ROOT, refuse, detect=lambda: None, shortcut=shortcut, start=start) == 0
-    assert done == ["shortcut", "start"]
+
+    def step(name: str) -> Callable[[], None]:
+        return lambda: done.append(name)
+
+    shortcut, start, tidy = step("shortcut"), step("start"), step("tidy")
+    failed = setup.main(
+        MODELS_ROOT, refuse, detect=lambda: None, shortcut=shortcut, start=start, tidy=tidy
+    )
+    assert failed == 0
+    assert done == ["tidy", "shortcut", "start"]
+
+
+def python_with_pip(base: Path) -> Path:
+    site = base / "Lib" / "site-packages"
+    for name in ("pip", "pip-26.2.1.dist-info", "other"):
+        (site / name).mkdir(parents=True)
+        (site / name / "f.py").write_text("")
+    return site
+
+
+def test_prune_deletes_uv_cache_and_pip_only_from_a_python_inside_the_app_folder(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "app"
+    (root / ".uv" / "cache" / "archive-v0").mkdir(parents=True)
+    inside = python_with_pip(root / ".uv" / "python" / "cpython-3.12-windows-x86_64-none")
+    outside = python_with_pip(tmp_path / "user-python")
+    setup.prune(root, inside.parents[1], platform="linux")
+    setup.prune(root, outside.parents[1], platform="linux")
+    assert not (root / ".uv" / "cache").exists()
+    assert sorted(p.name for p in inside.iterdir()) == ["other"]
+    assert sorted(p.name for p in outside.iterdir()) == ["other", "pip", "pip-26.2.1.dist-info"]
+
+
+def test_long_path_prefixes_windows_paths_only() -> None:
+    path = PureWindowsPath("C:/Users/PC/app/.uv")
+    assert setup.long_path(path, "win32") == "\\\\?\\C:\\Users\\PC\\app\\.uv"
+    assert setup.long_path(Path("/home/u/app"), "linux") == "/home/u/app"
 
 
 def test_tls_context_adds_roots_a_fresh_windows_store_lacks() -> None:

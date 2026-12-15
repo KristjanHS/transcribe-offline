@@ -1,8 +1,9 @@
 """Install time (`python -m transcribe_offline.setup`); the only module with network or processes.
 
 On a capable NVIDIA GPU, adds the locked `gpu` dependency group (uv sync). Then fetches every pinned
-model file into models/<lang>/, verifies its SHA-256, skips files already verified. On Windows it
-then adds a Start-menu shortcut and opens the app, so the first install ends with its window open.
+model file into models/<lang>/, verifies its SHA-256, skips files already verified, and deletes
+uv's cache and pip from the app folder. On Windows it then adds a Start-menu shortcut and opens
+the app, so the first install ends with its window open.
 """
 
 from __future__ import annotations
@@ -11,13 +12,14 @@ import hashlib
 import http.client
 import logging
 import os
+import shutil
 import ssl
 import subprocess  # nosec B404  # nvidia-smi, uv, powershell and the app's pythonw.exe only, list args
 import sys
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import IO, Any
 
 import certifi
@@ -229,6 +231,28 @@ def add_start_menu_shortcut(
     log.info("Added Transcribe Offline to the Start menu.")
 
 
+def long_path(path: PurePath, platform: str = sys.platform) -> str:
+    """Windows: the \\\\?\\ prefix reaches paths over 259 characters, LongPathsEnabled or not."""
+    return "\\\\?\\" + str(path) if platform == "win32" else str(path)
+
+
+def prune(
+    root: Path = APP_ROOT, base: Path = Path(sys.base_prefix), platform: str = sys.platform
+) -> None:
+    """Deletes what the app never runs and winget can't uninstall (paths over 259 characters):
+    uv's cache, and pip of a Python uv installed in this folder (never Linux's own uv's)."""
+    doomed = [root / ".uv" / "cache"]
+    if root / ".uv" / "python" in base.parents:
+        site = base / "Lib" / "site-packages"
+        doomed += [site / "pip", *site.glob("pip-*.dist-info")]
+    for path in doomed:
+        if path.exists():
+            try:
+                shutil.rmtree(long_path(path, platform))
+            except OSError as exc:  # setup itself succeeded
+                log.warning("Could not delete %s, so winget uninstall may fail: %s", path, exc)
+
+
 def main(
     root: Path = MODELS_ROOT,
     fetch: Fetch = open_url,
@@ -236,6 +260,7 @@ def main(
     sync: Callable[[], bool] = sync_gpu_group,
     shortcut: Callable[[], None] = add_start_menu_shortcut,
     start: Callable[[], None] = start_app,
+    tidy: Callable[[], None] = prune,
 ) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     info = detect()
@@ -260,6 +285,7 @@ def main(
         log.error("Download failed (check the internet connection, then run setup again): %s", exc)
         return 1
     log.info("All files are downloaded and checked; from now on the app works offline.")
+    tidy()
     shortcut()
     start()
     return 0

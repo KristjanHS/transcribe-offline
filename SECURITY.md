@@ -2,7 +2,7 @@
 
 transcribe-offline turns audio files into `.txt` transcripts on the user's own CPU, or NVIDIA GPU
 when setup finds one. The whole app is
-1012 lines of Python in `app/transcribe_offline/` (`wc -l` of its `.py` files) plus the installer
+1038 lines of Python in `app/transcribe_offline/` (`wc -l` of its `.py` files) plus the installer
 (`installer/Setup.cs`, 204 lines, built into `Transcribe-Setup.exe`) and its fallback `install.bat`,
 written to be read in full.
 
