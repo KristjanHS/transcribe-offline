@@ -54,6 +54,16 @@ uv sync --frozen --no-dev                     # locked, hash-checked libraries
 cd .. && ./transcribe -l et talk.mp3          # -l en for English; several files at once are fine
 ```
 
+A transcript has one line per segment:
+
+```text
+[00:00:00.00 --> 00:00:05.00] Tere.
+[00:00:05.00 --> 00:00:10.00] Head aega.
+```
+
+Add `--no-timestamps` for plain text (`Tere.`, then `Head aega.`). On Windows, untick
+**Include timestamps**.
+
 ### More
 
 The rest is in [docs/install.md](docs/install.md): verifying the zip, GPU requirements, what to do when
@@ -65,9 +75,8 @@ Windows or an antivirus blocks setup, upgrades, and a Linux install without the 
 - Saves each transcript as a `.txt` file next to its audio file.
 - On Windows it's a small GUI. On Linux, `./transcribe -l et|en <files>` exits with 0 when every file
   worked, 1 if any failed, and 130 on Ctrl+C.
-- Runs on an NVIDIA GPU when setup finds one (compute capability 7.0+, such as GTX 16 or RTX, 4000 MiB+
-  of memory, driver 528.33+). If the model fails to load on the GPU, or the first file fails there, the
-  rest of the run uses the CPU. A native CUDA or cuDNN crash closes the app instead.
+- Runs on an NVIDIA GPU when setup finds one that meets the requirements in
+  [docs/install.md](docs/install.md), otherwise on the CPU.
 
 ## How it works
 
@@ -117,6 +126,12 @@ clone skips it.
 | Agent commits later reverted | 1% | non-merge commits with a `Co-Authored-By: Claude` trailer that a later `Revert` commit undoes |
 | Agent commits that fix a review finding | 5% | the same commits whose subject is a `fix:` that names a review |
 
+So most agent commits stood without a revert or a separate review fix. Both figures are floors, not
+defect rates. A revert undoes a whole commit; code deleted by a later edit, such as the machinery in
+[how-it-was-built §4](docs/how-it-was-built.md#4-agent-built-machinery-i-deleted), is not counted. A
+review fix counts only as its own `fix:` commit; a finding fixed inside a `feat:` or `docs:` commit is
+not.
+
 Rewritten from the GUI path of [stt-faster](https://github.com/KristjanHS/stt-faster).
 
 ## Tests
@@ -138,7 +153,7 @@ also installs as a standard Windows user and fails if setup or the smoke test wr
 - Two languages, Estonian and English (the `MODELS` keys in `app/transcribe_offline/models.py`).
 - Windows 10 1803+ or 11, and x86-64 Linux. There is no macOS or ARM install path, and Linux gets the
   CLI only.
-- GPU use is NVIDIA only, with the requirements under [What it does](#what-it-does). A PC with any other GPU uses the CPU.
+- GPU use is NVIDIA only, with the requirements in [docs/install.md](docs/install.md). A PC with any other GPU uses the CPU.
 - Accuracy is not measured in this repo. The real-model smoke test only checks for one known word per
   language.
 - Setup downloads about 3.5 GB once, plus 1.3 GB of CUDA libraries on an NVIDIA GPU. The models take about 3 GB.

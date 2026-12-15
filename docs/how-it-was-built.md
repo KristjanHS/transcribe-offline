@@ -33,7 +33,7 @@ runtime modules, which means our code never hands Tcl a string to run.
 -        interp.tk.call("interp", "hide", "", cmd)
 ```
 
-Outcome: 4 lines added, 25 removed (`git show --stat`). SECURITY.md now says Tcl is native code the
+Outcome: SECURITY.md now says Tcl is native code the
 runtime audit hook cannot see and names `test_imports.py` as the check. A planted
 `root.tk.call("exec", "calc")` in `app.py` fails that test.
 
@@ -158,11 +158,12 @@ button and the rotating log went too.
 -            os.startfile(self.last_saved.parent)  # noqa: S606, TID251  # nosec B606
 ```
 
-Outcome, from `git show --stat`: the smoke-test swap added 32 lines and removed 70 across 12 files. The
-shortcut removal was +7/-17, the button +4/-22, the log change +2/-4. SECURITY.md now says
-our code never starts a child process at runtime, with no exception, and the app writes exactly one log
-file, `logs\app.log`.
+Outcome: SECURITY.md now says our code never starts a child process at runtime, with no exception,
+and the app writes exactly one log file, `logs\app.log`.
 Changing the expected English word to "Vicksburg" fails the smoke test.
+
+A "Show result folder" button came back later (`ee331b5`). It opens Windows' own file dialog at the
+transcript's folder instead of launching Explorer, so the no-child-process rule still holds.
 
 ## 5. A CI check that caught a real write
 
