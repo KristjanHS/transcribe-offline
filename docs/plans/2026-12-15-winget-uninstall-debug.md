@@ -24,6 +24,7 @@ Uninstall failed with exit code: 0x8a150003 : Executing command failed
 
 - Step 1 (2026-12-15 18:56:58): `Removing directory at …\transcribe-offline-v0.2.8` (.852), `remove_all: The directory is not empty` (.856), 4 ms later.
   Too fast to delete thousands of files, unless an earlier attempt already did: step 2a's count decides.
+- Step 2 (partial): every top-level zip file is still there, and `app` sorts first on NTFS, so `remove_all` fails inside `app\`. H4 refuted: 0 read-only files.
 
 ## Constraints on the fix
 
