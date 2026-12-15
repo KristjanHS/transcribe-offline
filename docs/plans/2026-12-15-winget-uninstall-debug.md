@@ -34,8 +34,8 @@ Uninstall failed with exit code: 0x8a150003 : Executing command failed
    Result (2026-12-15): the junction removed, the same error. H1 alone does not explain it.
 - Retry deleted nothing (8287 left); 471 paths > 259 chars; H3 refuted (no handles). First entry in walk order, 261 chars:
   `app\.uv\cache\archive-v0\CL1EvFKl49QMZ5XI\huggingface_hub\inference\_generated\types\automatic_speech_recognition.py`.
-- Lead (H2, untested): winget.exe not longPathAware, so a >259-char remove is skipped as not-found, then its parent's RemoveDirectory fails.
-2g. **[USER]** Predict: the 3 entries left in `types` are all ≥ 260 chars. Then delete every path > 259 deepest-first and re-run uninstall: success = H2.
+- **Root cause, H2 confirmed (step 2g):** winget's `remove_all` can't delete paths > 259 chars despite LongPathsEnabled = 1. Prediction held (`types`: 261, 260, 263);
+  deleting the 471 long paths (466 `app\.uv\python`, 5 `app\.uv\cache`; 0 in `.venv`) → `Successfully uninstalled`.
 
 ## Constraints on the fix
 
