@@ -31,7 +31,7 @@ Uninstall failed with exit code: 0x8a150003 : Executing command failed
 ## Next step on the owner's PC
 
 2f. **[USER]** `cmd /c rmdir "$d\transcribe-offline-v0.2.8\app\.uv\python\cpython-3.12-windows-x86_64-none"` (removes the junction only), then `winget uninstall --verbose-logs KristjanHS.TranscribeOffline`.
-   Success = H1 confirmed. The same error at a path over 260 characters = H2. Any other error: paste it.
+   Result (2026-12-15): the junction removed, the same error. H1 alone does not explain it.
 
 ## Constraints on the fix
 
