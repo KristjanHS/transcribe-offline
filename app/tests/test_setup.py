@@ -3,7 +3,7 @@ import io
 import ssl
 import sys
 from collections.abc import Callable
-from pathlib import Path, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import IO, Any
 
 import pytest
@@ -262,7 +262,8 @@ def test_prune_deletes_uv_cache_and_pip_only_from_a_python_inside_the_app_folder
 def test_long_path_prefixes_windows_paths_only() -> None:
     path = PureWindowsPath("C:/Users/PC/app/.uv")
     assert setup.long_path(path, "win32") == "\\\\?\\C:\\Users\\PC\\app\\.uv"
-    assert setup.long_path(Path("/home/u/app"), "linux") == "/home/u/app"
+    # Pure paths pin the flavour: a bare Path is a WindowsPath on CI's Windows leg.
+    assert setup.long_path(PurePosixPath("/home/u/app"), "linux") == "/home/u/app"
 
 
 def test_tls_context_adds_roots_a_fresh_windows_store_lacks() -> None:
